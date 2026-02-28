@@ -1,14 +1,32 @@
 const db = require('../db/db');
 const jwt = require('jsonwebtoken');
+const bcrypt = require('bcryptjs');
 
-// Placeholder login (Will use real pass hash later)
 exports.login = async (req, res) => {
     const { email, password } = req.body;
-    if (email === 'admin@church.org' && password === 'admin123') {
-        const token = jwt.sign({ id: 1, role: 'admin' }, process.env.JWT_SECRET || 'fallback_secret', { expiresIn: '1d' });
-        return res.json({ success: true, token });
+
+    try {
+        const query = 'SELECT * FROM admin_users WHERE email = $1';
+        const result = await db.query(query, [email]);
+
+        if (result.rows.length === 0) {
+            return res.status(401).json({ success: false, message: 'Invalid credentials' });
+        }
+
+        const user = result.rows[0];
+        const isMatch = await bcrypt.compare(password, user.password_hash);
+
+        if (!isMatch) {
+            return res.status(401).json({ success: false, message: 'Invalid credentials' });
+        }
+
+        const token = jwt.sign({ id: user.id, role: user.role }, process.env.JWT_SECRET || 'fallback_secret', { expiresIn: '1d' });
+        return res.json({ success: true, token, user: { name: user.name, email: user.email, role: user.role } });
+
+    } catch (err) {
+        console.error('Login error:', err);
+        return res.status(500).json({ success: false, message: 'Server error during login' });
     }
-    res.status(401).json({ success: false, message: 'Invalid credentials' });
 };
 
 // Separated endpoint for testimonies

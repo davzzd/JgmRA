@@ -60,24 +60,37 @@ export default function AudioRecorder({ onRecordingComplete }) {
             <h3 className="font-medium text-textPrimary mb-4">Record Audio</h3>
 
             {!audioURL ? (
-                <div className="flex flex-col items-center justify-center p-8 border-2 border-dashed border-gray-300 rounded-xl">
+                <div className="flex flex-col items-center justify-center p-8 border-2 border-dashed border-gray-300 rounded-xl relative overflow-hidden transition-all duration-300">
+                    {isRecording && (
+                        <div className="absolute inset-0 bg-red-50/30 animate-pulse pointer-events-none"></div>
+                    )}
+
                     {isRecording ? (
-                        <button
-                            onClick={stopRecording}
-                            className="w-16 h-16 bg-red-500 rounded-full flex items-center justify-center text-white hover:bg-red-600 animate-pulse"
-                        >
-                            <Square fill="currentColor" size={24} />
-                        </button>
+                        <div className="relative z-10 flex flex-col items-center">
+                            <div className="flex gap-1.5 mb-6 items-end h-8">
+                                <span className="w-1.5 bg-red-500 rounded-full h-4 animate-pulse" style={{ animationDelay: '0ms' }}></span>
+                                <span className="w-1.5 bg-red-500 rounded-full h-8 animate-pulse" style={{ animationDelay: '150ms' }}></span>
+                                <span className="w-1.5 bg-red-500 rounded-full h-5 animate-pulse" style={{ animationDelay: '300ms' }}></span>
+                                <span className="w-1.5 bg-red-500 rounded-full h-7 animate-pulse" style={{ animationDelay: '450ms' }}></span>
+                                <span className="w-1.5 bg-red-500 rounded-full h-3 animate-pulse" style={{ animationDelay: '600ms' }}></span>
+                            </div>
+                            <button
+                                onClick={stopRecording}
+                                className="w-16 h-16 bg-red-500 rounded-full flex items-center justify-center text-white hover:bg-red-600 shadow-xl hover:scale-105 transition-all"
+                            >
+                                <Square fill="currentColor" size={24} />
+                            </button>
+                        </div>
                     ) : (
                         <button
                             onClick={startRecording}
-                            className="w-16 h-16 bg-primary rounded-full flex items-center justify-center text-white hover:opacity-90 transition-colors shadow-lg"
+                            className="w-16 h-16 bg-primary rounded-full flex items-center justify-center text-white hover:opacity-90 transition-colors shadow-lg hover:-translate-y-1"
                         >
                             <Mic size={28} />
                         </button>
                     )}
-                    <p className="mt-4 text-sm text-gray-500">
-                        {isRecording ? 'Recording in progress...' : 'Click to start recording your testimony (Malayalam or English)'}
+                    <p className={`mt-4 text-sm font-medium ${isRecording ? 'text-red-500' : 'text-gray-500'}`}>
+                        {isRecording ? 'Recording in progress... Click square to stop.' : 'Click to start recording your testimony'}
                     </p>
                 </div>
             ) : (
