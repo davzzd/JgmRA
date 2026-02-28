@@ -1,0 +1,310 @@
+Perfect. Now this is clear.
+You’re not building “just a form.” You’re building a Church Testimony & Prayer Management System.
+Let’s design this properly — structured, scalable, Malayalam-friendly, and professional.
+I’ll break this into:
+🏗 Overall Architecture
+👥 User Types & Flows
+🗄 Database Design
+🎙 Audio + Malayalam Handling (Gemini 3)
+🔐 Security & Captcha
+🛠 Admin “Jira-like” Management Tool
+🎨 UI/UX Design (Light Professional Church Theme)
+🚀 Deployment Setup
+1️⃣ OVERALL ARCHITECTURE
+You will build:
+Copy code
+
+Public Website (church.org)
+        |
+        |---- Submission Pages
+        |
+        v
+Central API Backend
+        |
+---------------------------------
+|            |                  |
+PostgreSQL   File Storage      Gemini 3 API
+              (GCS/S3)       (Transcription +
+                               Translation +
+                               Formatting)
+        ^
+        |
+Admin Dashboard (admin.church.org)
+Structure
+Public submission → Church website (integrated page)
+Admin dashboard → Separate app
+One central backend
+One database
+Clean. Professional. Secure.
+2️⃣ USER FLOWS
+🟢 A. Online User (Website)
+Page: Submit Testimony
+Fields:
+Basic Info
+Name
+Phone (optional)
+Email (optional)
+Testimony Category:
+Healing
+Financial
+Deliverance
+Family
+Job
+Other
+Pastor Declaration Reference (Optional)
+Date Pastor declared healing
+Service type (Sunday / Fasting Prayer / Conference etc.)
+Content Section
+User can choose:
+☑ Type testimony
+☑ Record voice
+☑ Upload audio
+☑ Upload video
+☑ Upload photos
+If voice:
+Audio is stored
+Gemini transcribes Malayalam → English
+Store both transcript + audio
+Important: You ALWAYS store:
+Raw audio
+Malayalam transcript
+English transcript
+Never discard original audio (tone/context important).
+🔵 B. Prayer Request Page
+Fields:
+Name
+Category:
+Health
+Marriage
+Financial
+Job
+Family
+Other
+Urgency level:
+Normal
+Urgent
+Content (text or voice)
+Anonymous option
+🟣 C. Counter (In-Church Users)
+Very similar UI.
+But:
+No captcha
+Controlled by church team
+Admin logged in
+Flow:
+Select Testimony or Prayer
+Record voice
+Auto transcription
+Save as pending
+3️⃣ DATABASE DESIGN (IMPORTANT)
+Table: submissions
+Column
+Type
+id
+uuid
+type
+testimony/prayer
+category
+text
+name
+text
+phone
+text
+email
+text
+is_anonymous
+boolean
+pastor_reference_date
+date
+pastor_reference_service
+text
+original_text
+text
+audio_url
+text
+video_url
+text
+image_urls
+json
+transcript_ml
+text
+transcript_en
+text
+status
+pending/approved/rejected/completed
+spoken_date
+date
+urgency
+normal/urgent
+created_at
+timestamp
+processed
+boolean
+Table: admin_users
+| id | uuid | | name | text | | email | text | | password_hash | text | | role | admin/editor | | created_at | timestamp |
+Table: activity_logs
+Track:
+Who marked as completed
+Who edited transcript
+When spoken
+This gives you “Jira-like” traceability.
+4️⃣ AUDIO + MALAYALAM HANDLING (Gemini 3)
+For Voice Upload
+Backend Flow:
+Upload audio
+Store in GCS
+Send to Gemini 3:
+Prompt:
+Copy code
+
+Transcribe this audio accurately.
+If Malayalam:
+- Provide original Malayalam transcript
+- Provide English translation
+Clean grammar and format as readable paragraph.
+Return JSON only.
+Store:
+transcript_ml
+transcript_en
+formatted_text
+You keep audio forever.
+5️⃣ CAPTCHA & SECURITY
+For public submissions:
+Use:
+✅ Cloudflare Turnstile (better than reCAPTCHA)
+Also implement:
+Rate limit (5 per 10 mins per IP)
+File size limit (20MB max)
+Only allow:
+audio/webm
+audio/mp3
+video/mp4
+image/jpeg/png
+Server-side validation
+No direct DB access
+6️⃣ ADMIN MANAGEMENT TOOL (Jira-like)
+This is where it becomes powerful.
+Dashboard layout:
+Columns View (Kanban Style)
+Pending
+Approved
+Ready for Sunday
+Completed (Spoken)
+Archived
+Each card shows:
+Name
+Category
+Date submitted
+Urgency badge
+Has audio icon
+Pastor reference badge
+Click card → open full view:
+Admin can:
+Edit transcript
+Play audio
+Approve
+Set spoken date
+Mark as Completed
+Add internal notes
+Search by:
+Category
+Date
+Status
+Name
+Urgency
+This becomes your church management tool.
+7️⃣ UI / UX DESIGN (Very Important)
+Since this is church, design must be:
+Calm
+Clean
+Respectful
+Light theme
+Not flashy
+🎨 Suggested Color Palette
+Soft Sky & Warm Cream (Very Elegant)
+This gives a peaceful Sunday-morning feel.
+🎨 Color Palette
+Primary (Soft Sky Blue)
+#5DA9E9
+Secondary (Warm Cream)
+#FFF8E7
+Accent (Muted Gold)
+#D4AF37
+Background
+#FAFBFC
+Text Primary
+#2E3A59
+Soft Grey Borders
+#E6E8EC
+Success
+#5CB85C
+Urgent
+#E57373
+✨ Feel
+Bright
+Trustworthy
+Hopeful
+Airy
+Clean
+Very suitable for:
+Healing testimonies
+Prayer requests
+Community platform
+This would look very premium.
+
+🧱 UI Style
+Rounded corners
+Soft shadows
+Clear spacing
+Serif font for headings (church feel)
+Sans-serif for body
+Suggested fonts:
+Headings: Playfair Display
+Body: Inter or Open Sans
+🖥 Layout Design
+Public Form:
+Centered card layout
+Step-based form:
+Step 1: Basic Info
+Step 2: Content
+Step 3: Upload
+Step 4: Review & Submit
+Admin:
+Sidebar layout
+Kanban board
+Modal details panel
+Clean and professional.
+8️⃣ TECH STACK
+Frontend:
+React + Vite
+TailwindCSS
+Axios
+MediaRecorder API
+Backend:
+Node.js + Express
+PostgreSQL (Neon)
+Multer for uploads
+JWT auth
+Gemini 3 API
+Storage:
+Google Cloud Storage
+Captcha:
+Cloudflare Turnstile
+Deployment:
+Frontend → Vercel
+Backend → Render
+DB → Neon
+9️⃣ IMPLEMENTATION PHASE PLAN
+Phase 1
+Backend API
+Database
+Public text-only submission
+Phase 2
+Audio upload
+Gemini transcription
+Phase 3
+Admin dashboard
+Status management
+Phase 4
+Kanban UI
+Sunday report generation
