@@ -14,8 +14,9 @@ export default function SubmissionList({ type }) {
             setIsLoading(true);
             try {
                 const token = localStorage.getItem('adminToken');
+                const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
                 const endpoint = type === 'testimony' ? '/api/admin/testimonies' : '/api/admin/prayer-requests';
-                const res = await axios.get(`http://localhost:5000${endpoint}`, {
+                const res = await axios.get(`${API_URL}${endpoint}`, {
                     headers: { Authorization: `Bearer ${token}` }
                 });
 
@@ -76,8 +77,8 @@ export default function SubmissionList({ type }) {
                             key={status}
                             onClick={() => setFilter(status)}
                             className={`px-5 py-2.5 rounded-xl font-bold text-sm capitalize whitespace-nowrap transition-all ${filter === status
-                                    ? 'bg-textPrimary text-white shadow-md'
-                                    : 'bg-gray-100 text-gray-500 hover:bg-gray-200'
+                                ? 'bg-textPrimary text-white shadow-md'
+                                : 'bg-gray-100 text-gray-500 hover:bg-gray-200'
                                 }`}
                         >
                             {status}

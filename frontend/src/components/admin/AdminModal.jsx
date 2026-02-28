@@ -8,7 +8,8 @@ export default function AdminModal({ item, onClose }) {
 
     // Guard against mock dummy data ('yes' instead of a valid path)
     const isValidAudio = item.audio_url && item.audio_url.length > 5 && item.audio_url !== 'yes';
-    const audioSrc = isValidAudio ? (item.audio_url.startsWith('http') ? item.audio_url : `http://localhost:5000${item.audio_url}`) : null;
+    const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+    const audioSrc = isValidAudio ? (item.audio_url.startsWith('http') ? item.audio_url : `${API_URL}${item.audio_url}`) : null;
 
     return (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-2 sm:p-4">

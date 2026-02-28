@@ -66,8 +66,9 @@ export default function SubmitPage() {
             // Append country code to phone before submission
             const fullPhone = `${countryCode} ${formData.phone}`;
 
+            const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
             const endpoint = type === 'testimony' ? '/api/public/testimony' : '/api/public/prayer-request';
-            const response = await axios.post(`http://localhost:5000${endpoint}`, {
+            const response = await axios.post(`${API_URL}${endpoint}`, {
                 ...formData,
                 phone: fullPhone,
                 category: formData.category || (type === 'testimony' ? 'Healing' : 'Health')
@@ -80,7 +81,7 @@ export default function SubmitPage() {
                 audioForm.append('audio', audioBlob, 'recording.webm');
                 audioForm.append('submissionId', submissionId);
 
-                await axios.post('http://localhost:5000/api/public/upload-audio', audioForm, {
+                await axios.post(`${API_URL}/api/public/upload-audio`, audioForm, {
                     headers: { 'Content-Type': 'multipart/form-data' }
                 });
             }
