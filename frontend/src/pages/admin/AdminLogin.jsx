@@ -3,7 +3,6 @@ import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
 
 export default function AdminLogin() {
-    const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
     const [showPassword, setShowPassword] = useState(false);
     const [error, setError] = useState('');
@@ -19,7 +18,6 @@ export default function AdminLogin() {
         try {
             const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
             const response = await axios.post(`${API_URL}/api/admin/login`, {
-                email,
                 password
             });
 
@@ -49,16 +47,7 @@ export default function AdminLogin() {
 
                 <form onSubmit={handleLogin} className="space-y-5">
                     <div>
-                        <label className="block text-sm font-bold text-gray-700 mb-2">Admin Email</label>
-                        <input
-                            type="email"
-                            className="input-field w-full py-3"
-                            placeholder="admin@joshuageneration.org"
-                            value={email} onChange={(e) => setEmail(e.target.value)} required
-                        />
-                    </div>
-                    <div>
-                        <label className="block text-sm font-bold text-gray-700 mb-2">Password</label>
+                        <label className="block text-sm font-bold text-gray-700 mb-2">Secret Access Code</label>
                         <input
                             type={showPassword ? 'text' : 'password'}
                             className="input-field w-full py-3"
